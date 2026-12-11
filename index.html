@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Häuptlisierung</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-dark: #1A1B26;
+            --bg-card: #25263A;
+            --bg-card-hover: #2E3047;
+            --accent: #8678B0;
+            --accent-light: #9B8EC4;
+            --green: #4F9D86;
+            --green-light: #72BBA3;
+            --accent-glow: rgba(155, 142, 196, 0.28);
+            --green-glow: rgba(114, 187, 163, 0.25);
+            --text: #E2E8F0;
+            --text-muted: #9AA5B8;
+            --anthrazit: #3D3F52;
+            --border: rgba(155, 142, 196, 0.16);
+            --border-green: rgba(114, 187, 163, 0.28);
+            --grad: linear-gradient(135deg, #8678B0, #4F9D86);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            background: rgba(26, 27, 38, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-light), var(--green-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none;
+            font-size: 0.95rem; font-weight: 500;
+            padding: 0.4rem 0; position: relative; transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background: var(--grad);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--green-light);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; background: none; border: none; padding: 5px;
+        }
+
+        .hamburger span {
+            width: 25px; height: 2px;
+            background: var(--text); transition: all 0.3s ease;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 2rem;
+            background: radial-gradient(ellipse at 25% 50%, rgba(134, 120, 176, 0.18) 0%, transparent 50%),
+                        radial-gradient(ellipse at 75% 55%, rgba(79, 157, 134, 0.16) 0%, transparent 50%),
+                        var(--bg-dark);
+            position: relative; overflow: hidden;
+        }
+
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(134, 120, 176, 0.06) 0%, transparent 50%,
+                        rgba(79, 157, 134, 0.07) 100%);
+            animation: heroShift 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroShift {
+            0%   { opacity: 0.5; transform: scale(1); }
+            100% { opacity: 1;   transform: scale(1.05); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800; position: relative;
+            background: linear-gradient(135deg, #fff 30%, var(--accent-light) 65%, var(--green-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem; color: var(--text-muted);
+            max-width: 600px; position: relative; margin-bottom: 2rem;
+        }
+
+        .btn-primary {
+            display: inline-block; padding: 0.85rem 2.5rem;
+            background: var(--grad);
+            color: #fff; text-decoration: none;
+            border-radius: 50px; font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--green-glow);
+        }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 6rem 2rem; }
+
+        .section-header {
+            text-align: center; margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem; font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header h2::after {
+            content: ''; display: block;
+            width: 56px; height: 3px; margin: 0.6rem auto 0;
+            background: var(--grad); border-radius: 3px;
+        }
+
+        .section-header p {
+            color: var(--text-muted); font-size: 1.05rem;
+        }
+
+        .container {
+            max-width: 1100px; margin: 0 auto;
+        }
+
+        /* ===== INFO CARDS ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 2.5rem 2rem;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            border-color: var(--green-light);
+        }
+
+        .info-card .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .info-card h3 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+        .info-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* ===== ABOUT ===== */
+        .about-content {
+            display: flex; gap: 3rem; align-items: center;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 3rem;
+        }
+
+        .about-avatar {
+            font-size: 6rem; flex-shrink: 0;
+            width: 140px; height: 140px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--grad);
+            border-radius: 50%;
+        }
+
+        .about-text h3 { font-size: 1.6rem; margin-bottom: 1rem; }
+        .about-text p { color: var(--text-muted); margin-bottom: 1rem; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+
+        .tag {
+            padding: 0.35rem 1rem;
+            background: rgba(114, 187, 163, 0.12);
+            border: 1px solid rgba(114, 187, 163, 0.28);
+            border-radius: 50px; font-size: 0.85rem;
+            color: var(--green-light);
+        }
+
+        /* ===== PRICING ===== */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 640px; margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px; padding: 2.5rem 2rem;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            display: flex; flex-direction: column;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            border-color: var(--green-light);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--border-green);
+            background: linear-gradient(165deg, rgba(134,120,176,0.14), rgba(79,157,134,0.07) 45%, var(--bg-card) 75%);
+            position: relative;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.4rem; margin-bottom: 1rem; text-align: center;
+        }
+
+        .pricing-card .price {
+            font-size: 2.4rem; font-weight: 800; text-align: center;
+            background: linear-gradient(135deg, #fff, var(--green-light));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-card .price-sub {
+            text-align: center; color: var(--text-muted);
+            font-size: 0.9rem; margin-bottom: 1.5rem;
+        }
+
+        .pricing-card ul {
+            list-style: none; margin-bottom: 2rem; flex-grow: 1;
+        }
+
+        .pricing-card ul li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-muted); font-size: 0.95rem;
+            display: flex; align-items: flex-start; gap: 0.6rem;
+        }
+
+        .pricing-card ul li::before {
+            content: '✓'; color: var(--green-light); font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .pricing-card .btn-outline {
+            display: block; text-align: center;
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--accent-light);
+            color: var(--accent-light);
+            border-radius: 50px; text-decoration: none;
+            font-weight: 600; transition: all 0.3s;
+        }
+
+        .pricing-card .btn-outline:hover {
+            background: var(--grad); border-color: transparent; color: #fff;
+        }
+
+        .pricing-card.featured .btn-outline {
+            background: var(--grad);
+            color: #fff; border-color: transparent;
+        }
+
+        .pricing-card.featured .btn-outline:hover {
+            box-shadow: 0 8px 30px var(--green-glow);
+            transform: translateY(-2px);
+        }
+
+
+        .price-options {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+            margin-bottom: 2rem; flex-grow: 1;
+        }
+
+        .price-option .price { font-size: 1.9rem; }
+        .price-option .price-sub { margin-bottom: 0; font-size: 0.85rem; }
+
+        .pricing-note {
+            margin-top: 2.5rem; text-align: center;
+            color: var(--text-muted); font-size: 0.9rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-green);
+            border-radius: 12px; padding: 1.5rem 2rem;
+            max-width: 750px; margin-left: auto; margin-right: auto;
+        }
+
+        .pricing-note strong {
+            color: var(--green-light);
+        }
+
+        /* ===== IMPRESSUM ===== */
+        .impressum-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(2, 1fr);
+            grid-auto-flow: column;
+            gap: 2rem; align-items: stretch;
+        }
+
+        .impressum-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem;
+        }
+
+        .impressum-block h3 {
+            font-size: 1.1rem; margin-bottom: 1rem;
+            color: var(--green-light);
+        }
+
+        .impressum-block { min-width: 0; }
+
+        .impressum-block p {
+            color: var(--text-muted); font-size: 0.95rem;
+            line-height: 1.8; overflow-wrap: anywhere;
+        }
+
+        .impressum-block a {
+            color: var(--green-light); text-decoration: none;
+            overflow-wrap: anywhere; transition: color 0.3s ease;
+        }
+
+        .impressum-block a:hover { color: var(--accent-light); }
+
+        /* ===== KONTAKT ===== */
+        .impressum-block.contact { scroll-margin-top: 90px; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center; padding: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted); font-size: 0.85rem;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1; transform: translateY(0);
+        }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+
+            .nav-links {
+                display: none; flex-direction: column;
+                position: absolute; top: 100%; left: 0; width: 100%;
+                background: rgba(26, 27, 38, 0.97);
+                backdrop-filter: blur(16px);
+                padding: 1.5rem 2rem; gap: 1rem;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-links.open { display: flex; }
+
+            .about-content {
+                flex-direction: column; text-align: center;
+            }
+
+            .tags { justify-content: center; }
+
+            .impressum-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: none;
+                grid-auto-flow: row;
+                grid-auto-rows: 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px; margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .price-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">Häuptlisierung</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#info">Info</a></li>
+                <li><a href="#about">Über mich</a></li>
+                <li><a href="#pricing">Preis & Leistung</a></li>
+                <li><a href="#impressum">Impressum</a></li>
+            </ul>
+            <button class="hamburger" id="hamburger" aria-label="Menü">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1>Willkommen bei Häuptlisierung</h1>
+        <p>Digitalisierung, klar und einfach gestaltet.</p>
+        <a href="#info" class="btn-primary">Mehr erfahren</a>
+    </section>
+
+    <!-- INFO -->
+    <section id="info">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Digitalisierung?</h2>
+                <p>Was ich biete und warum du hier richtig bist.</p>
+            </div>
+            <div class="info-grid">
+                <div class="info-card fade-in">
+                    <h3>Warum digitalisieren?</h3>
+                    <p>Hast du es satt durch einen Berg Papier oder deine Schubladen zu durchsuchen? Im digitalen Bereich wird dir das Suchen erleichtert.</p>
+                    <p>Gehen langsam deine alten Dokumente oder Familienfotos kaputt</p>
+                </div>
+                <div class="info-card fade-in">
+                    <h3>Keine Zeit?</h3>
+                    <p>Digitalisierung benötigt Zeit. Wenn du trotzdem gerne deine Dokumente und Bilder digitalisiert hättest, kann ich dir diese Arbeit erleichtern.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Über mich</h2>
+                <p>Wer steckt hinter diesem Projekt?</p>
+            </div>
+            <div class="about-content fade-in">
+                <div class="about-text">
+                    <h3>Mein Name ist Fabienne Häuptli</h3>
+                    <p>Seit über 10 Jahren bin ich in der Bibliotheks- und Archivierungswelt beruflich tätig. Den ganzen Wandel von physischen zu digitalen Medien bekomme ich bereits seit meiner Ausbildung als Informations- und Dokumentationsfachperson EFZ hautnah mit.</p>
+                    <p>Ich glaube daran, dass nicht nur grosse Unternehmen und öffentliche Einrichtungen von Digitalisierung profitieren können. Besonders Vereine und lokale Unternehmen und deren Geschichte gehören meiner Meihnung nach zum schweizerischen Kulturgut und soll erhalten werden.</p>
+                    <p>Auch Privatpersonen können von einer Digitalisierung profitieren. Zum Beispiel für den Erhalt der Familiengeschichte in Form von Bilder und Briefen, oder ganz einfach eine angenehmere und einfachere Suche von Alltagsdokumenten ohne einen ganzen Berg Papier durchsuchen zu müssen.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Preis & Leistung</h2>
+                <p>Transparent und fair — was dich erwarten könnte.</p>
+            </div>
+            <div class="pricing-grid">
+
+                <!-- Digitalisierung -->
+                <div class="pricing-card featured fade-in">
+                    <h3>Digitalisierung</h3>
+                    <div class="price-options">
+                        <div class="price-option">
+                            <div class="price">CHF 0.35</div>
+                            <div class="price-sub">pro Seite<br>exklusive Betitelung des Dokuments</div>
+                        </div>
+                        <div class="price-option">
+                            <div class="price">CHF 0.40</div>
+                            <div class="price-sub">pro Seite<br>inklusive Betitelung des Dokuments</div>
+                        </div>
+                    </div>
+                    <a href="#kontakt" class="btn-outline">Anfragen</a>
+                </div>
+
+            </div>
+
+            <div class="pricing-note fade-in">
+                <strong>Rechenbeispiel (100 Seiten):</strong><br>
+                Exklusive Betitelung: 100 × CHF 0.35 = <strong>CHF 35.–</strong><br>
+                Inklusive Betitelung: 100 × CHF 0.40 = <strong>CHF 40.–</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPRESSUM -->
+    <section id="impressum">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Impressum</h2>
+                <p>Rechtliche Angaben gemäss Schweizer Recht.</p>
+            </div>
+            <div class="impressum-grid">
+                <div class="impressum-block fade-in">
+                    <h3>Verantwortlich</h3>
+                    <p>Fabienne Häuptli<br>Dorfstrasse 6<br>5432 Neuenhof, Schweiz</p>
+                </div>
+                <div class="impressum-block contact fade-in" id="kontakt">
+                    <h3>Kontakt</h3>
+                    <p>E-Mail:<br><a href="mailto:kontakt.haeuptlisierung@bluewin.ch">kontakt.haeuptlisierung@bluewin.ch</a></p>
+                </div>
+                <div class="impressum-block fade-in">
+                    <h3>Haftungsausschluss</h3>
+                    <p>Die Inhalte dieser Webseite wurden mit grösster Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte übernehme ich jedoch keine Gewähr.</p>
+                </div>
+                <div class="impressum-block fade-in">
+                    <h3>Datenschutz</h3>
+                    <p>Der Schutz deiner persönlichen Daten ist mir wichtig. Personenbezogene Daten werden nur im technisch notwendigen Umfang erhoben und nicht an Dritte weitergegeben.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Häuptlisierung. Alle Rechte vorbehalten.</p>
+    </footer>
+
+    <!-- JS -->
+    <script>
+        // Hamburger
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+        navLinks.querySelectorAll('a').forEach(link =>
+            link.addEventListener('click', () => navLinks.classList.remove('open'))
+        );
+
+        // Scroll spy
+        const sections = document.querySelectorAll('section[id]');
+        const links = document.querySelectorAll('.nav-links a');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(s => {
+                if (window.scrollY >= s.offsetTop - 200) current = s.id;
+            });
+            links.forEach(l => {
+                l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+            });
+        });
+
+        // Fade in
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+
+</body>
+</html>
